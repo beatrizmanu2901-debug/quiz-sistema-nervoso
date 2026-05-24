@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Sistema Nervoso</title>
+<style>
+body{
+font-family:Arial,sans-serif;
+margin:0;
+background:linear-gradient(135deg,#0f4c81,#4facfe);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:15px;
+}
+.caixa{
+background:white;
+width:100%;
+max-width:700px;
+padding:25px;
+border-radius:20px;
+box-shadow:0 8px 20px rgba(0,0,0,.2);
+text-align:center;
+}
+h1{color:#0f4c81}
+button{
+width:100%;
+padding:14px;
+margin:8px 0;
+border:none;
+border-radius:10px;
+background:#1f7ae0;
+color:white;
+font-size:16px;
+}
+#quiz,#resultado{display:none}
+.barra{
+height:14px;
+background:#ddd;
+border-radius:20px;
+overflow:hidden;
+margin-bottom:15px;
+}
+#progressoBar{
+height:100%;
+width:0%;
+background:#1f7ae0;
+}
+</style>
+</head>
+<body>
+<div class="caixa">
+
+<div id="inicio">
+<h1>🧠 Desafio do Sistema Nervoso</h1>
+<p>Teste seus conhecimentos!</p>
+<button onclick="iniciarQuiz()">Começar</button>
+</div>
+
+<div id="quiz">
+<div class="barra"><div id="progressoBar"></div></div>
+<p id="contador"></p>
+<p><b>Tempo:</b> <span id="tempo">15</span>s</p>
+<h2 id="pergunta"></h2>
+<div id="respostas"></div>
+</div>
+
+<div id="resultado">
+<h1>🏆 Resultado Final</h1>
+<h2 id="pontuacao"></h2>
+<p id="mensagem"></p>
+<ol id="ranking"></ol>
+<button onclick="salvarRanking()">Salvar no Ranking</button>
+<button onclick="location.reload()">Jogar Novamente</button>
+</div>
+
+</div>
+
+<script>
+const perguntas=[
+["Qual é o principal órgão do sistema nervoso?",["Pulmão","Cérebro","Fígado","Coração"],1],
+["Qual célula transmite impulsos nervosos?",["Neurônio","Plaqueta","Hemácia","Leucócito"],0],
+["O sistema nervoso é dividido em?",["Central e Periférico","Digestório e Respiratório","Muscular e Ósseo","Endócrino"],0],
+["Qual estrutura protege o cérebro?",["Crânio","Pele","Pulmão","Costela"],0],
+["Qual parte do neurônio recebe estímulos?",["Axônio","Dendrito","Sinapse","Núcleo"],1],
+["O cérebro faz parte do sistema nervoso?",["Central","Periférico","Digestório","Muscular"],0]
+];
+
+let atual=0;
+let pontos=0;
+let tempo=15;
+let cronometro;
+
+function iniciarQuiz(){
+document.getElementById("inicio").style.display="none";
+document.getElementById("quiz").style.display="block";
+mostrarPergunta();
+}
+
+function mostrarPergunta(){
+const q=perguntas[atual];
+
+document.getElementById("contador").innerText=
+"Pergunta "+(atual+1)+" de "+perguntas.length;
+
+document.getElementById("pergunta").innerText=q[0];
+
+document.getElementById("progressoBar").style.width=
+(atual/perguntas.length*100)+"%";
+
+const respostas=document.getElementById("respostas");
+respostas.innerHTML="";
+
+for(let i=0;i<q[1].length;i++){
+const b=document.createElement("button");
+b.innerText=q[1][i];
+b.onclick=function(){responder(i);};
+respostas.appendChild(b);
+}
+
+tempo=15;
+document.getElementById("tempo").innerText=tempo;
+
+clearInterval(cronometro);
+cronometro=setInterval(function(){
+tempo--;
+document.getElementById("tempo").innerText=tempo;
+
+if(tempo<=0){
+clearInterval(cronometro);
+proxima();
+}
+},1000);
+}
+
+function responder(indice){
+clearInterval(cronometro);
+
+if(indice===perguntas[atual][2]){
+pontos++;
+}
+
+proxima();
+}
+
+function proxima(){
+atual++;
+
+if(atual<perguntas.length){
+mostrarPergunta();
+}else{
+mostrarResultado();
+}
+}
+
+function mostrarResultado(){
+document.getElementById("quiz").style.display="none";
+document.getElementById("resultado").style.display="block";
+
+document.getElementById("pontuacao").innerText=
+"Você acertou "+pontos+" de "+perguntas.length+" perguntas!";
+
+let msg="📚 Continue estudando!";
+if(pontos>=4) msg="👏 Muito bem!";
+if(pontos===perguntas.length) msg="🎉 Excelente!";
+
+document.getElementById("mensagem").innerText=msg;
+
+mostrarRanking();
+}
+
+function salvarRanking(){
+const nome=prompt("Digite seu nome:");
+if(!nome) return;
+
+let ranking=JSON.parse(localStorage.getItem("rankingSN") || "[]");
+ranking.push({nome:nome,pontos:pontos});
+ranking.sort((a,b)=>b.pontos-a.pontos);
+ranking=ranking.slice(0,5);
+
+localStorage.setItem("rankingSN",JSON.stringify(ranking));
+mostrarRanking();
+}
+
+function mostrarRanking(){
+let ranking=JSON.parse(localStorage.getItem("rankingSN") || "[]");
+const lista=document.getElementById("ranking");
+lista.innerHTML="";
+
+ranking.forEach(function(item){
+const li=document.createElement("li");
+li.innerText=item.nome+" - "+item.pontos+" pontos";
+lista.appendChild(li);
+});
+}
+</script>
+</body>
+</html>
